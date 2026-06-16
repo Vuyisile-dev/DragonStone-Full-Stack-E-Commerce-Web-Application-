@@ -1,0 +1,6 @@
+body { font-family: system-ui, Arial, sans-serif; }
+.hero { background: linear-gradient(135deg,#e8f5e9,#fff); }
+.product-card img { height:200px; object-fit:cover; }
+@media (max-width:576px){
+    .product-card img { height:150px; }
+}

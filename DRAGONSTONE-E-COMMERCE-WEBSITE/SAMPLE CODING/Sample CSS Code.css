@@ -1,0 +1,9 @@
+/* style.css */
+:root{ --brand: #2b8a3e; --muted:#6c757d; }
+body{ font-family: Inter, system-ui, Arial, sans-serif; }
+.navbar-brand{ font-weight:700; color:var(--brand) !important; }
+.card.product-card { transition: transform .12s; }
+.card.product-card:hover { transform: translateY(-3px); }
+@media (max-width: 576px) {
+    .sidebar { display:none; } /* Admin: collapsed sidebar on small screens */
+}

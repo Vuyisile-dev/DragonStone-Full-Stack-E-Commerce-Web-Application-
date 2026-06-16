@@ -1,0 +1,16 @@
+<!-- product_view.php (body excerpt) -->
+<div class="container">
+    <div class="row">
+        <div class="col-md-6"><img src="<?=htmlspecialchars($product['image'])?>" class="img-fluid"></div>
+        <div class="col-md-6">
+            <h1><?=htmlspecialchars($product['title'])?></h1>
+            <p><?=nl2br(htmlspecialchars($product['description']))?></p>
+            <p><strong>Price:</strong> R <?=number_format($product['price'],2)?></p>
+            <p><strong>Carbon footprint:</strong> <?=htmlspecialchars($product['carbon_kg'])?> kg CO₂</p>
+            <form action="cart_add.php" method="post">
+                <input type="hidden" name="product_id" value="<?=intval($product['product_id'])?>">
+                <button class="btn btn-success">Add to cart</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,139 @@
+<-- ============================================
+-- Dragonstone E-Commerce Database
+-- Secure, relational schema with sample data
+-- ============================================
+
+CREATE DATABASE IF NOT EXISTS dragonstone
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE dragonstone;
+
+-- ===================
+-- 1. USERS
+-- ===================
+CREATE TABLE IF NOT EXISTS users (
+user_id INT AUTO_INCREMENT PRIMARY KEY,
+name VARCHAR(100) NOT NULL,
+email VARCHAR(150) UNIQUE NOT NULL,
+password_hash VARCHAR(255) NOT NULL,
+role ENUM('customer','admin') DEFAULT 'customer',
+eco_points INT DEFAULT 0,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ===================
+-- 2. CATEGORIES
+-- ===================
+CREATE TABLE IF NOT EXISTS categories (
+category_id INT AUTO_INCREMENT PRIMARY KEY,
+name VARCHAR(100) NOT NULL,
+description TEXT
+);
+
+-- ===================
+-- 3. PRODUCTS
+-- ===================
+CREATE TABLE IF NOT EXISTS products (
+product_id INT AUTO_INCREMENT PRIMARY KEY,
+title VARCHAR(200) NOT NULL,
+description TEXT,
+price DECIMAL(10,2) NOT NULL,
+stock INT DEFAULT 0,
+category_id INT DEFAULT NULL,
+carbon_kg DECIMAL(6,2) DEFAULT 0.00,
+image VARCHAR(255) DEFAULT NULL,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT fk_products_category
+FOREIGN KEY (category_id)
+REFERENCES categories(category_id)
+ON DELETE SET NULL
+);
+
+-- ===================
+-- 4. ORDERS
+-- ===================
+CREATE TABLE IF NOT EXISTS orders (
+order_id INT AUTO_INCREMENT PRIMARY KEY,
+user_id INT NOT NULL,
+total_amount DECIMAL(10,2) NOT NULL,
+shipping_address TEXT,
+status ENUM('pending','processing','shipped','completed','cancelled') DEFAULT 'pending',
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT fk_orders_user
+FOREIGN KEY (user_id)
+REFERENCES users(user_id)
+ON DELETE CASCADE
+);
+
+-- ===================
+-- 5. ORDER ITEMS
+-- ===================
+CREATE TABLE IF NOT EXISTS order_items (
+order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+order_id INT NOT NULL,
+product_id INT NOT NULL,
+quantity INT NOT NULL,
+unit_price DECIMAL(10,2) NOT NULL,
+CONSTRAINT fk_order_items_order
+FOREIGN KEY (order_id)
+REFERENCES orders(order_id)
+ON DELETE CASCADE,
+CONSTRAINT fk_order_items_product
+FOREIGN KEY (product_id)
+REFERENCES products(product_id)
+ON DELETE CASCADE
+);
+
+-- ===================
+-- 6. PAYMENTS
+-- ===================
+CREATE TABLE IF NOT EXISTS payments (
+payment_id INT AUTO_INCREMENT PRIMARY KEY,
+order_id INT NOT NULL,
+amount DECIMAL(10,2) NOT NULL,
+method VARCHAR(50),
+status ENUM('pending','paid','failed') DEFAULT 'pending',
+paid_at TIMESTAMP NULL,
+CONSTRAINT fk_payments_order
+FOREIGN KEY (order_id)
+REFERENCES orders(order_id)
+ON DELETE CASCADE
+);
+
+-- ===================
+-- 7. ECO POINTS TRANSACTIONS
+-- ===================
+CREATE TABLE IF NOT EXISTS eco_points_transactions (
+tx_id INT AUTO_INCREMENT PRIMARY KEY,
+user_id INT NOT NULL,
+points INT NOT NULL,
+type ENUM('earn','redeem'),
+reason VARCHAR(255),
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT fk_eco_points_user
+FOREIGN KEY (user_id)
+REFERENCES users(user_id)
+ON DELETE CASCADE
+);
+
+-- ===================
+-- SAMPLE DATA
+-- ===================
+
+-- Users (password_hash placeholders; replace with bcrypt hashes)
+INSERT INTO users (name, email, password_hash, role, eco_points) VALUES
+('Test Customer', 'customer@local', '$2y$10$xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'customer', 50),
+('Admin User', 'admin@local', '$2y$10$yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'admin', 0);
+
+-- Categories
+INSERT INTO categories (name, description) VALUES
+('Kitchen & Dining', 'Utensils and food storage'),
+('Cleaning & Household', 'Cleaning essentials');
+
+-- Products
+INSERT INTO products (title, description, price, stock, category_id, carbon_kg, image) VALUES
+('Bamboo Utensil Set', 'Set of bamboo utensils', 129.99, 50, 1, 0.60, 'images/utensils.jpg'),
+('Beeswax Food Wrap', 'Reusable wrap', 69.50, 120, 1, 0.20, 'images/wrap.jpg'),
+('Compostable Dish Sponge', 'Biodegradable sponge', 39.99, 200, 2, 0.05, 'images/sponge.jpg');
+?php
